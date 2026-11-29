@@ -23,7 +23,16 @@ from .scoring import score_cards
 
 def _load_state(ymd):
     p = day_dir(ymd) / "state.json"
-    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    if not p.exists():
+        return {}
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        # git の衝突などで壊れていたら、途中の rebase を取り消し、コミット済みの内容に戻して読み直す
+        import subprocess
+        subprocess.run(["git", "rebase", "--abort"], capture_output=True)
+        subprocess.run(["git", "checkout", "--", str(p)], capture_output=True)
+        return json.loads(p.read_text(encoding="utf-8"))
 
 
 def _save_state(ymd, st):
@@ -217,8 +226,15 @@ def git_sync(msg, log=print):
     if run("git", "diff", "--cached", "--quiet").returncode == 0:
         return False
     run("git", "commit", "-q", "-m", msg)
+    branch = os.environ.get("GITHUB_REF_NAME", "main")
     for _ in range(3):
-        if run("git", "pull", "--rebase", "-q").returncode == 0 and run("git", "push", "-q").returncode == 0:
+        pr = run("git", "pull", "--rebase", "-q", "origin", branch)
+        if pr.returncode != 0:
+            # 衝突したら、ファイルに衝突の印を残さないよう rebase を取り消す（自分のコミットは残る。次の回でやり直す）
+            run("git", "rebase", "--abort")
+            log("取り込みで衝突：%s" % (pr.stderr or pr.stdout).strip()[:200])
+            continue
+        if run("git", "push", "-q", "origin", "HEAD:%s" % branch).returncode == 0:
             return True
     log("push に失敗しました（次の回で再試行）")
     return False

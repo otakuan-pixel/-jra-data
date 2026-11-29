@@ -250,3 +250,32 @@ def test_loop_relays_mid_day(monkeypatch):
     calls, end = _sim_loop(monkeypatch, datetime(2026, 12, 5, 9, 0, tzinfo=JST), st, max_minutes=60)
     assert calls == [("anaba-live.yml", "20261205")]          # レースの途中で上限 → 次に引き継ぐ
     assert 55 <= (end - datetime(2026, 12, 5, 9, 0, tzinfo=JST)).total_seconds() / 60 <= 60
+
+
+def test_git_sync_conflict_leaves_clean_files(tmp_path, monkeypatch):
+    """古い作業コピーと新しい main が同じ state.json を変えて衝突しても、ファイルに衝突の印を残さない"""
+    import subprocess
+    from anaba import runner
+
+    def g(cwd, *a):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=cwd,
+                              capture_output=True, text=True)
+    origin, a, b = tmp_path / "origin.git", tmp_path / "a", tmp_path / "b"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(origin)], check=True)
+    subprocess.run(["git", "clone", "-q", str(origin), str(a)], check=True)
+    (a / "reports" / "d").mkdir(parents=True)
+    (a / "reports" / "d" / "state.json").write_text('{"x": 1}\n')
+    g(a, "add", "."), g(a, "commit", "-qm", "init"), g(a, "push", "-q", "origin", "HEAD:main")
+    subprocess.run(["git", "clone", "-q", str(origin), str(b)], check=True)
+    (b / "reports" / "d" / "state.json").write_text('{"x": 2}\n')          # 新しい main 側の変更
+    g(b, "commit", "-qam", "newer"), g(b, "push", "-q", "origin", "HEAD:main")
+    (a / "reports" / "d" / "state.json").write_text('{"x": 3}\n')          # 古い作業コピー側の変更
+    monkeypatch.chdir(a)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("GITHUB_REF_NAME", "main")
+    monkeypatch.setenv("GIT_AUTHOR_NAME", "t"), monkeypatch.setenv("GIT_AUTHOR_EMAIL", "t@t")
+    monkeypatch.setenv("GIT_COMMITTER_NAME", "t"), monkeypatch.setenv("GIT_COMMITTER_EMAIL", "t@t")
+    assert runner.git_sync("test", log=lambda *x: None) is False       # 衝突 → push できない
+    txt = (a / "reports" / "d" / "state.json").read_text()
+    assert "<<<<<<<" not in txt and json.loads(txt) == {"x": 3}     # 印が残らず、読める
+    assert "rebase" not in g(a, "status").stdout                    # rebase の途中で止まっていない
