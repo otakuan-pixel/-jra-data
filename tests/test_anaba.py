@@ -189,3 +189,64 @@ def test_should_notify():
     assert not should_notify([], "buy")
     assert should_notify([ref], "marked") and not should_notify([], "marked")
     assert should_notify([], "all")
+
+
+def _sim_loop(monkeypatch, start, state, max_minutes=340, report_all=False):
+    """run_loop を時計を進めながら動かし、予約（dispatch）の呼び出しを記録する"""
+    import time as _time
+    from datetime import datetime
+    from anaba import runner
+    from anaba.live import JST
+    clock = {"t": start.timestamp()}
+    monkeypatch.setattr(_time, "time", lambda: clock["t"])
+    monkeypatch.setattr(_time, "sleep", lambda s: clock.__setitem__("t", clock["t"] + max(0, s)))
+    monkeypatch.setattr(runner, "now_jst", lambda: datetime.fromtimestamp(clock["t"], JST))
+    monkeypatch.setattr(runner, "_load_state", lambda ymd: state)
+    monkeypatch.setattr(runner, "git_sync", lambda *a, **k: False)
+
+    def fake_live(ymd, **k):
+        if report_all:
+            for r in state["races"].values():
+                r["reported"] = "x"
+        return []
+    monkeypatch.setattr(runner, "run_live", fake_live)
+    calls = []
+    monkeypatch.setattr(runner, "dispatch", lambda wf, date=None, log=print: calls.append((wf, date)) or True)
+    runner.run_loop("20261205", max_minutes=max_minutes, log=lambda *a: None)
+    return calls, datetime.fromtimestamp(clock["t"], JST)
+
+
+def test_loop_waits_overnight_and_relays(monkeypatch):
+    from datetime import datetime
+    from anaba.live import JST
+    st = {"races": {"05_01": {"post": "09:50", "surf": "ダ", "reported": None}}}
+    calls, end = _sim_loop(monkeypatch, datetime(2026, 12, 4, 21, 30, tzinfo=JST), st)   # 前夜21:30に起動
+    assert calls == [("anaba-live.yml", "20261205")]          # 朝まで待てないので上限の手前で次を予約
+    assert end.hour == 3                                      # 21:30 + 約5時間35分
+
+
+def test_loop_ends_day_and_books_next_prefetch(monkeypatch):
+    from datetime import datetime
+    from anaba.live import JST
+    st = {"races": {"05_01": {"post": "09:50", "surf": "ダ", "reported": None}}}
+    calls, _ = _sim_loop(monkeypatch, datetime(2026, 12, 5, 9, 0, tzinfo=JST), st, report_all=True)
+    assert calls == [("anaba-prefetch.yml", "20261206")]       # その日が終わったら翌日の準備
+
+
+def test_loop_relays_at_cap(monkeypatch):
+    from datetime import datetime
+    from anaba.live import JST
+    st = {"races": {"05_12": {"post": "16:30", "surf": "芝", "reported": None}}}
+    calls, end = _sim_loop(monkeypatch, datetime(2026, 12, 5, 9, 0, tzinfo=JST), st, max_minutes=60)
+    # 最初のレースの30分前（15:55）まで待つと上限を超える → 上限の手前で次を予約
+    assert calls == [("anaba-live.yml", "20261205")]
+
+
+def test_loop_relays_mid_day(monkeypatch):
+    from datetime import datetime
+    from anaba.live import JST
+    st = {"races": {"05_%02d" % i: {"post": "%02d:%02d" % (9 + i // 2, 30 * (i % 2)), "surf": "芝", "reported": None}
+                    for i in range(1, 13)}}
+    calls, end = _sim_loop(monkeypatch, datetime(2026, 12, 5, 9, 0, tzinfo=JST), st, max_minutes=60)
+    assert calls == [("anaba-live.yml", "20261205")]          # レースの途中で上限 → 次に引き継ぐ
+    assert 55 <= (end - datetime(2026, 12, 5, 9, 0, tzinfo=JST)).total_seconds() / 60 <= 60
