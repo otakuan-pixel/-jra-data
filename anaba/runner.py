@@ -6,6 +6,7 @@
 """
 import json
 import os
+from datetime import timedelta
 from pathlib import Path
 
 from . import horses as H
@@ -223,19 +224,68 @@ def git_sync(msg, log=print):
     return False
 
 
-def run_loop(ymd=None, until="17:10", max_minutes=345, interval=60, lo=28, hi=32, snap_every=600, log=print):
+def dispatch(workflow, date=None, log=print):
+    """GitHub の手動起動（workflow_dispatch）で次のジョブを予約する。手動起動は定時起動と違って遅れない。
+    GITHUB_TOKEN による workflow_dispatch は、例外的に新しい実行を起こせる（Actions の中だけ）"""
+    import shutil
+    import subprocess
+    if not (os.environ.get("GITHUB_ACTIONS") and shutil.which("gh")):
+        log("（手元なので %s の起動は省略）" % workflow)
+        return False
+    cmd = ["gh", "workflow", "run", workflow, "--ref", os.environ.get("GITHUB_REF_NAME", "main")]
+    if date:
+        cmd += ["-f", "date=%s" % date]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    log("次を予約：%s %s → %s" % (workflow, date or "", "OK" if r.returncode == 0 else r.stderr.strip()[:200]))
+    return r.returncode == 0
+
+
+def _next_day(ymd):
+    from datetime import datetime, timedelta
+    return (datetime.strptime(ymd, "%Y%m%d") + timedelta(days=1)).strftime("%Y%m%d")
+
+
+def run_loop(ymd=None, until="17:10", max_minutes=340, interval=60, lo=28, hi=32, snap_every=600, log=print):
     """常駐ループ：1分ごとに発走30分前（28〜32分前）のレースを判定し、報告したらすぐコミット・通知する。
-    GitHub の定時起動は数時間遅れることがあるので、朝に1回起動すればその日の残りを取りこぼさないようにする。
-    終わる条件：その日の残りのレースがすべて報告済み／until を過ぎた／max_minutes を超えた"""
+
+    GitHub の定時起動は8〜9時間遅れることがあるので、定時起動に頼らずに「鎖」でつなぐ：
+      - 最初のレースまで時間があれば待つ（前夜に起動しても朝まで待機できる）
+      - ジョブの上限（約5時間45分）が近づいたら、自分で次のジョブを予約して引き継ぐ
+      - その日の全レースが終わったら、翌日の準備（prefetch）を予約する → 開催があれば翌日の常駐が予約される
+    """
     import time as _t
     t0 = _t.time()
     now = now_jst()
     ymd = ymd or now.strftime("%Y%m%d")
     h, m = until.split(":")
-    end = now.replace(hour=int(h), minute=int(m), second=0, microsecond=0)
+    day = post_datetime(ymd, "00:00")
+    end = day.replace(hour=int(h), minute=int(m))
     last_snap = 0.0
-    log("常駐開始：%s（%s まで、最長 %d 分）" % (ymd, until, max_minutes))
+    log("常駐開始：%s（%s まで、このジョブは最長 %d 分）" % (ymd, until, max_minutes))
+
+    def left_races():
+        st = _load_state(ymd)
+        races = st.get("races") or {}
+        return races, sorted(post_datetime(ymd, r["post"]) for r in races.values()
+                             if r.get("surf") != "障" and not r.get("reported") and r.get("post")
+                             and post_datetime(ymd, r["post"]) > now_jst())
+
+    def budget():   # このジョブの残り時間（分）
+        return max_minutes - (_t.time() - t0) / 60
+
     while True:
+        races, left = left_races()
+        if races and left and now_jst() < left[0] - timedelta(minutes=hi + 3):
+            # 最初のレースの30分前まで待つ（このジョブの残り時間を超えるなら、上限の手前で次に引き継ぐ）
+            wake = left[0] - timedelta(minutes=hi + 3)
+            wait = (wake - now_jst()).total_seconds() / 60
+            if wait > budget() - 5:
+                _t.sleep(max(0, (budget() - 5) * 60))
+                log("待機中に上限 → 次のジョブに引き継ぐ")
+                dispatch("anaba-live.yml", ymd, log=log)
+                return
+            log("最初のレースまで待機：%s まで（%d 分）" % (wake.strftime("%m/%d %H:%M"), wait))
+            _t.sleep(max(0, wait * 60))
         now = now_jst()
         snap = _t.time() - last_snap >= snap_every
         try:
@@ -248,19 +298,20 @@ def run_loop(ymd=None, until="17:10", max_minutes=345, interval=60, lo=28, hi=32
             last_snap = _t.time()
         if out or snap:
             git_sync("大穴レポート %s" % now.strftime("%Y-%m-%dT%H:%M"), log=log)
-        st = _load_state(ymd)
-        races = st.get("races") or {}
+        races, left = left_races()
         if not races:
             log("開催なし → 終了")
             break
-        left = [k for k, r in races.items() if r.get("surf") != "障" and not r.get("reported")
-                and post_datetime(ymd, r.get("post")) and post_datetime(ymd, r["post"]) > now_jst()]
-        if not left:
-            log("全レース報告済み → 終了")
-            break
-        if now_jst() >= end or (_t.time() - t0) / 60 >= max_minutes:
-            log("時間切れ → 終了（残り %d レースは次の起動で）" % len(left))
-            break
+        if not left or now_jst() >= end:
+            log("今日のレースは終了 → 翌日の準備を予約")
+            git_sync("大穴レポート %s" % now_jst().strftime("%Y-%m-%dT%H:%M"), log=log)
+            dispatch("anaba-prefetch.yml", _next_day(ymd), log=log)
+            return
+        if budget() <= 3:
+            log("上限が近い → 次のジョブに引き継ぐ（残り %d レース）" % len(left))
+            git_sync("大穴レポート %s" % now_jst().strftime("%Y-%m-%dT%H:%M"), log=log)
+            dispatch("anaba-live.yml", ymd, log=log)
+            return
         _t.sleep(max(5, interval - (_t.time() - now.timestamp())))
     git_sync("大穴レポート %s" % now_jst().strftime("%Y-%m-%dT%H:%M"), log=log)
 

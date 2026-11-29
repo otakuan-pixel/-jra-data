@@ -28,7 +28,7 @@ def main(argv=None):
     b = sub.add_parser("loop", help="常駐：1分ごとに発走30分前のレースを判定（Actions で朝に1回起動）")
     b.add_argument("--date")
     b.add_argument("--until", default="17:10")
-    b.add_argument("--max-minutes", type=int, default=345)
+    b.add_argument("--max-minutes", type=int, default=340)
     b = sub.add_parser("prefetch")
     b.add_argument("--date")
     b.add_argument("--max", type=int, default=800)
