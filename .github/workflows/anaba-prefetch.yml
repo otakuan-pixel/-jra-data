@@ -32,6 +32,12 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: 最新の状態に合わせる（予約が長く待たされても、古いファイルのまま動かないように）
+        run: |
+          git fetch -q origin "$GITHUB_REF_NAME"
+          git checkout -q -B "$GITHUB_REF_NAME" "origin/$GITHUB_REF_NAME"
+          git log --oneline -1
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -56,7 +62,7 @@ jobs:
           git add reports data/pedigree data/horses.csv 2>/dev/null || true
           if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
           git commit -q -m "前夜の準備 $(date +%Y-%m-%dT%H:%M)"
-          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          for i in 1 2 3; do if git pull --rebase -q origin "$GITHUB_REF_NAME"; then git push -q origin "HEAD:$GITHUB_REF_NAME" && break; else git rebase --abort || true; fi; sleep 5; done
       - name: 開催があれば、その日の常駐ジョブを予約
         run: |
           D="${{ steps.day.outputs.date }}"
