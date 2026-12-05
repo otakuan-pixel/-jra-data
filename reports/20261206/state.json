@@ -1,0 +1,329 @@
+{
+ "races": {
+  "06_01": {
+   "cname": "pw01dde0106202605020120261206/5E",
+   "kai": 5,
+   "nichi": 2,
+   "post": "09:50",
+   "label": "中山1R 2歳未勝利",
+   "surf": "ダ",
+   "reported": null
+  },
+  "06_02": {
+   "cname": "pw01dde0106202605020220261206/13",
+   "kai": 5,
+   "nichi": 2,
+   "post": "10:20",
+   "label": "中山2R 2歳未勝利",
+   "surf": "ダ",
+   "reported": null
+  },
+  "06_03": {
+   "cname": "pw01dde0106202605020320261206/C8",
+   "kai": 5,
+   "nichi": 2,
+   "post": "10:50",
+   "label": "中山3R 2歳未勝利",
+   "surf": "芝",
+   "reported": null
+  },
+  "06_04": {
+   "cname": "pw01dde0106202605020420261206/7D",
+   "kai": 5,
+   "nichi": 2,
+   "post": "11:20",
+   "label": "中山4R 障害3歳以上未勝利",
+   "surf": "障",
+   "reported": null
+  },
+  "06_05": {
+   "cname": "pw01dde0106202605020520261206/32",
+   "kai": 5,
+   "nichi": 2,
+   "post": "12:10",
+   "label": "中山5R メイクデビュー中山",
+   "surf": "芝",
+   "reported": null
+  },
+  "06_06": {
+   "cname": "pw01dde0106202605020620261206/E7",
+   "kai": 5,
+   "nichi": 2,
+   "post": "12:40",
+   "label": "中山6R メイクデビュー中山",
+   "surf": "ダ",
+   "reported": null
+  },
+  "06_07": {
+   "cname": "pw01dde0106202605020720261206/9C",
+   "kai": 5,
+   "nichi": 2,
+   "post": "13:10",
+   "label": "中山7R 3歳以上2勝クラス",
+   "surf": "芝",
+   "reported": null
+  },
+  "06_08": {
+   "cname": "pw01dde0106202605020820261206/51",
+   "kai": 5,
+   "nichi": 2,
+   "post": "13:40",
+   "label": "中山8R 3歳以上2勝クラス",
+   "surf": "ダ",
+   "reported": null
+  },
+  "06_09": {
+   "cname": "pw01dde0106202605020920261206/06",
+   "kai": 5,
+   "nichi": 2,
+   "post": "14:10",
+   "label": "中山9R 南総ステークス",
+   "surf": "芝",
+   "reported": null
+  },
+  "06_10": {
+   "cname": "pw01dde0106202605021020261206/FB",
+   "kai": 5,
+   "nichi": 2,
+   "post": "14:45",
+   "label": "中山10R 市川ステークス",
+   "surf": "ダ",
+   "reported": null
+  },
+  "06_11": {
+   "cname": "pw01dde0106202605021120261206/B0",
+   "kai": 5,
+   "nichi": 2,
+   "post": "15:20",
+   "label": "中山11R ラピスラズリステークス",
+   "surf": "芝",
+   "reported": null
+  },
+  "06_12": {
+   "cname": "pw01dde0106202605021220261206/65",
+   "kai": 5,
+   "nichi": 2,
+   "post": "16:15",
+   "label": "中山12R 3歳以上1勝クラス",
+   "surf": "ダ",
+   "reported": null
+  },
+  "07_01": {
+   "cname": "pw01dde0107202604020120261206/77",
+   "kai": 4,
+   "nichi": 2,
+   "post": "10:00",
+   "label": "中京1R 2歳未勝利",
+   "surf": "ダ",
+   "reported": null
+  },
+  "07_02": {
+   "cname": "pw01dde0107202604020220261206/2C",
+   "kai": 4,
+   "nichi": 2,
+   "post": "10:30",
+   "label": "中京2R 3歳以上1勝クラス",
+   "surf": "ダ",
+   "reported": null
+  },
+  "07_03": {
+   "cname": "pw01dde0107202604020320261206/E1",
+   "kai": 4,
+   "nichi": 2,
+   "post": "11:00",
+   "label": "中京3R 3歳以上1勝クラス",
+   "surf": "ダ",
+   "reported": null
+  },
+  "07_04": {
+   "cname": "pw01dde0107202604020420261206/96",
+   "kai": 4,
+   "nichi": 2,
+   "post": "11:30",
+   "label": "中京4R 2歳未勝利",
+   "surf": "芝",
+   "reported": null
+  },
+  "07_05": {
+   "cname": "pw01dde0107202604020520261206/4B",
+   "kai": 4,
+   "nichi": 2,
+   "post": "12:20",
+   "label": "中京5R メイクデビュー中京",
+   "surf": "芝",
+   "reported": null
+  },
+  "07_06": {
+   "cname": "pw01dde0107202604020620261206/00",
+   "kai": 4,
+   "nichi": 2,
+   "post": "12:50",
+   "label": "中京6R 3歳以上1勝クラス",
+   "surf": "ダ",
+   "reported": null
+  },
+  "07_07": {
+   "cname": "pw01dde0107202604020720261206/B5",
+   "kai": 4,
+   "nichi": 2,
+   "post": "13:20",
+   "label": "中京7R 3歳以上1勝クラス",
+   "surf": "芝",
+   "reported": null
+  },
+  "07_08": {
+   "cname": "pw01dde0107202604020820261206/6A",
+   "kai": 4,
+   "nichi": 2,
+   "post": "13:50",
+   "label": "中京8R 3歳以上1勝クラス",
+   "surf": "ダ",
+   "reported": null
+  },
+  "07_09": {
+   "cname": "pw01dde0107202604020920261206/1F",
+   "kai": 4,
+   "nichi": 2,
+   "post": "14:20",
+   "label": "中京9R 栄特別",
+   "surf": "芝",
+   "reported": null
+  },
+  "07_10": {
+   "cname": "pw01dde0107202604021020261206/14",
+   "kai": 4,
+   "nichi": 2,
+   "post": "15:00",
+   "label": "中京10R 志摩特別",
+   "surf": "芝",
+   "reported": null
+  },
+  "07_11": {
+   "cname": "pw01dde0107202604021120261206/C9",
+   "kai": 4,
+   "nichi": 2,
+   "post": "15:40",
+   "label": "中京11R チャンピオンズカップ",
+   "surf": "ダ",
+   "reported": null
+  },
+  "07_12": {
+   "cname": "pw01dde0107202604021220261206/7E",
+   "kai": 4,
+   "nichi": 2,
+   "post": "16:25",
+   "label": "中京12R 鳴海特別",
+   "surf": "ダ",
+   "reported": null
+  },
+  "09_01": {
+   "cname": "pw01dde0109202605020120261206/3C",
+   "kai": 5,
+   "nichi": 2,
+   "post": "09:40",
+   "label": "阪神1R 2歳未勝利",
+   "surf": "ダ",
+   "reported": null
+  },
+  "09_02": {
+   "cname": "pw01dde0109202605020220261206/F1",
+   "kai": 5,
+   "nichi": 2,
+   "post": "10:10",
+   "label": "阪神2R 2歳未勝利",
+   "surf": "ダ",
+   "reported": null
+  },
+  "09_03": {
+   "cname": "pw01dde0109202605020320261206/A6",
+   "kai": 5,
+   "nichi": 2,
+   "post": "10:40",
+   "label": "阪神3R 2歳未勝利",
+   "surf": "芝",
+   "reported": null
+  },
+  "09_04": {
+   "cname": "pw01dde0109202605020420261206/5B",
+   "kai": 5,
+   "nichi": 2,
+   "post": "11:10",
+   "label": "阪神4R 2歳未勝利",
+   "surf": "芝",
+   "reported": null
+  },
+  "09_05": {
+   "cname": "pw01dde0109202605020520261206/10",
+   "kai": 5,
+   "nichi": 2,
+   "post": "12:00",
+   "label": "阪神5R メイクデビュー阪神",
+   "surf": "芝",
+   "reported": null
+  },
+  "09_06": {
+   "cname": "pw01dde0109202605020620261206/C5",
+   "kai": 5,
+   "nichi": 2,
+   "post": "12:30",
+   "label": "阪神6R メイクデビュー阪神",
+   "surf": "ダ",
+   "reported": null
+  },
+  "09_07": {
+   "cname": "pw01dde0109202605020720261206/7A",
+   "kai": 5,
+   "nichi": 2,
+   "post": "13:00",
+   "label": "阪神7R 2歳1勝クラス",
+   "surf": "ダ",
+   "reported": null
+  },
+  "09_08": {
+   "cname": "pw01dde0109202605020820261206/2F",
+   "kai": 5,
+   "nichi": 2,
+   "post": "13:30",
+   "label": "阪神8R 3歳以上2勝クラス",
+   "surf": "ダ",
+   "reported": null
+  },
+  "09_09": {
+   "cname": "pw01dde0109202605020920261206/E4",
+   "kai": 5,
+   "nichi": 2,
+   "post": "14:00",
+   "label": "阪神9R 豊中特別",
+   "surf": "芝",
+   "reported": null
+  },
+  "09_10": {
+   "cname": "pw01dde0109202605021020261206/D9",
+   "kai": 5,
+   "nichi": 2,
+   "post": "14:35",
+   "label": "阪神10R 元町ステークス",
+   "surf": "芝",
+   "reported": null
+  },
+  "09_11": {
+   "cname": "pw01dde0109202605021120261206/8E",
+   "kai": 5,
+   "nichi": 2,
+   "post": "15:10",
+   "label": "阪神11R りんくうステークス",
+   "surf": "ダ",
+   "reported": null
+  },
+  "09_12": {
+   "cname": "pw01dde0109202605021220261206/43",
+   "kai": 5,
+   "nichi": 2,
+   "post": "16:00",
+   "label": "阪神12R 3歳以上2勝クラス",
+   "surf": "芝",
+   "reported": null
+  }
+ },
+ "checked": "2026-12-05T15:49:48.084802+09:00"
+}
