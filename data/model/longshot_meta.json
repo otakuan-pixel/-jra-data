@@ -1,6 +1,6 @@
 {
- "trained_until": "20261130",
- "n_train": 173698,
+ "trained_until": "20261206",
+ "n_train": 174261,
  "train_pop": 6,
  "features": [
   "log_odds",
